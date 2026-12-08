@@ -1,4 +1,4 @@
-package com.automationedge.ps.plugins.pindata;
+package com.automationedge.ps.plugins.pinae;
 
 import com.automationedge.ps.core.gui.UndoInterface;
 import com.automationedge.ps.core.logging.LogChannel;
@@ -31,12 +31,12 @@ import org.eclipse.swt.widgets.Shell;
 /**
  * Resolves captured preview rows for a step and creates a pre-populated Data Grid step on the canvas.
  */
-public final class PinDataService {
+public final class PinAEService {
 
-    private static final LogChannelInterface LOG = new LogChannel("AE-PinData");
+    private static final LogChannelInterface LOG = new LogChannel("PinAE");
     private static final String DATA_GRID_STEP_ID = "DataGrid";
 
-    private PinDataService() {
+    private PinAEService() {
     }
 
     public static final class PreviewSnapshot {
@@ -107,13 +107,13 @@ public final class PinDataService {
         }
         Shell shell = wg.getShell();
         if (stepMeta == null) {
-            showInfo(shell, "Pin Data", "Selecione um step com dados no Preview primeiro.");
+            showInfo(shell, "PinAE", "Selecione um step com dados no Preview primeiro.");
             return;
         }
 
         PreviewSnapshot snapshot = findPreviewSnapshot(wg, stepMeta);
         if (snapshot == null || snapshot.rowMeta == null || snapshot.rowMeta.size() == 0) {
-            showInfo(shell, "Pin Data",
+            showInfo(shell, "PinAE",
                 "Nenhum dado de Preview encontrado para o step \"" + stepMeta.getName() + "\".\n\n"
                 + "Execute ou faça Preview do workflow com o modo Preview ativo (First/Last) primeiro.");
             return;
@@ -129,12 +129,12 @@ public final class PinDataService {
             PluginRegistry registry = PluginRegistry.getInstance();
             StepMetaInterface dataGridMeta = createPopulatedDataGridMeta(snapshot.rowMeta, snapshot.rows);
             if (dataGridMeta == null) {
-                showError(shell, "Pin Data", "Step DataGrid não encontrado no PluginRegistry.");
+                showError(shell, "PinAE", "Step DataGrid não encontrado no PluginRegistry.");
                 return;
             }
             PluginInterface dataGridPlugin = registry.findPluginWithId(StepPluginType.class, DATA_GRID_STEP_ID);
 
-            String newName = buildUniqueStepName(workflowMeta, "Pinned - " + stepMeta.getName());
+            String newName = buildUniqueStepName(workflowMeta, "PinAE - " + stepMeta.getName());
             StepMeta newStep = new StepMeta(dataGridPlugin.getIds()[0], newName, dataGridMeta);
 
             com.automationedge.ps.core.gui.Point srcLoc = stepMeta.getLocation();
@@ -153,8 +153,8 @@ public final class PinDataService {
             ps.setShellText();
             wg.redraw();
         } catch (Exception e) {
-            LOG.logError("Failed to create pinned Data Grid step", e);
-            showError(shell, "Pin Data - Erro", "Falha ao criar Data Grid: " + e.getMessage());
+            LOG.logError("Failed to create PinAE Data Grid step", e);
+            showError(shell, "PinAE - Erro", "Falha ao criar Data Grid: " + e.getMessage());
         }
     }
 

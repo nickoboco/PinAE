@@ -1,4 +1,4 @@
-package com.automationedge.ps.plugins.pindata;
+package com.automationedge.ps.plugins.pinae;
 
 import com.automationedge.ps.core.exception.ProcessStudioException;
 import com.automationedge.ps.core.extension.ExtensionPoint;
@@ -16,16 +16,16 @@ import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 
 /**
- * Adds a "Pin -> Data Grid" button to the bottom Preview Data toolbar.
+ * Adds a "PinAE -> Data Grid" button to the bottom Preview Data toolbar.
  */
 @ExtensionPoint(
-    id = "PinDataPreviewToolbar",
+    id = "PinAEPreviewToolbar",
     extensionPointId = "WorkflowPreviewCreated",
-    description = "Adds a Pin -> Data Grid button to the Workflow Preview Data toolbar"
+    description = "Adds a PinAE -> Data Grid button to the Workflow Preview Data toolbar"
 )
-public class PinDataPreviewToolbarExtension implements ExtensionPointInterface {
+public class PinAEPreviewToolbarExtension implements ExtensionPointInterface {
 
-    private static final String ITEM_KEY = "ae.pindata.toolbar.item";
+    private static final String ITEM_KEY = "pinae.toolbar.item";
 
     @Override
     public void callExtensionPoint(LogChannelInterface log, Object object) throws ProcessStudioException {
@@ -44,8 +44,8 @@ public class PinDataPreviewToolbarExtension implements ExtensionPointInterface {
 
         new ToolItem(toolBar, SWT.SEPARATOR);
         ToolItem pinItem = new ToolItem(toolBar, SWT.PUSH);
-        pinItem.setText("Pin \u2192 Data Grid");
-        pinItem.setToolTipText("Fixar os dados do Preview atual em um novo step Data Grid");
+        pinItem.setText("\uD83D\uDCCC PinAE \u2192 Data Grid");
+        pinItem.setToolTipText("\uD83D\uDCCC PinAE: Fixar os dados do Preview atual em um novo step Data Grid");
         pinItem.addSelectionListener(new SelectionAdapter() {
             @Override
             public void widgetSelected(SelectionEvent e) {
@@ -55,7 +55,7 @@ public class PinDataPreviewToolbarExtension implements ExtensionPointInterface {
                     return;
                 }
                 StepMeta selected = wg.workflowPreviewDelegate.getSelectedStep();
-                PinDataService.pinStepFromPreview(wg, selected);
+                PinAEService.pinStepFromPreview(wg, selected);
             }
         });
 

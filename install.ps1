@@ -4,12 +4,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$jarSource = Join-Path $PSScriptRoot "AE-PinData\ae-pin-data.jar"
+$jarSource = Join-Path $PSScriptRoot "PinAE\pinae.jar"
 if (-not (Test-Path $jarSource)) {
-    $jarSource = Join-Path $PSScriptRoot "build\ae-pin-data.jar"
+    $jarSource = Join-Path $PSScriptRoot "build\pinae.jar"
 }
 if (-not (Test-Path $jarSource)) {
-    throw "ae-pin-data.jar not found next to install.ps1 (expected AE-PinData\ae-pin-data.jar)."
+    throw "pinae.jar not found next to install.ps1 (expected PinAE\pinae.jar)."
 }
 
 if (-not $ProcessStudioDir) {
@@ -33,10 +33,16 @@ if (-not (Test-Path $psPluginsDir)) {
     throw "Pasta 'psplugins' nao encontrada em '$ProcessStudioDir'. Verifique o caminho do Process Studio."
 }
 
-$targetDir = Join-Path $psPluginsDir "AE-PinData"
+$legacyDir = Join-Path $psPluginsDir "AE-PinData"
+if (Test-Path $legacyDir) {
+    Remove-Item -Recurse -Force $legacyDir
+    Write-Host "Pasta legada AE-PinData removida para evitar conflito." -ForegroundColor Yellow
+}
+
+$targetDir = Join-Path $psPluginsDir "PinAE"
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
-$targetJar = Join-Path $targetDir "ae-pin-data.jar"
+$targetJar = Join-Path $targetDir "pinae.jar"
 Copy-Item -Force $jarSource $targetJar
 
-Write-Host "AE-PinData instalado com sucesso em: $targetJar" -ForegroundColor Green
+Write-Host "PinAE instalado com sucesso em: $targetJar" -ForegroundColor Green
 Write-Host "Feche e abra novamente o AutomationEdge Process Studio para ativar o plugin." -ForegroundColor Yellow

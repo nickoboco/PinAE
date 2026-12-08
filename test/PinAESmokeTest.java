@@ -7,14 +7,13 @@ import com.automationedge.ps.core.plugins.PluginRegistry;
 import com.automationedge.ps.core.plugins.StepPluginType;
 import com.automationedge.ps.core.row.RowMeta;
 import com.automationedge.ps.core.row.RowMetaInterface;
-import com.automationedge.ps.core.row.ValueMetaInterface;
 import com.automationedge.ps.core.row.value.ValueMetaBigNumber;
 import com.automationedge.ps.core.row.value.ValueMetaBoolean;
 import com.automationedge.ps.core.row.value.ValueMetaDate;
 import com.automationedge.ps.core.row.value.ValueMetaInteger;
 import com.automationedge.ps.core.row.value.ValueMetaNumber;
 import com.automationedge.ps.core.row.value.ValueMetaString;
-import com.automationedge.ps.plugins.pindata.PinDataService;
+import com.automationedge.ps.plugins.pinae.PinAEService;
 import com.automationedge.ps.workflow.Workflow;
 import com.automationedge.ps.workflow.WorkflowMeta;
 import com.automationedge.ps.workflow.step.RowAdapter;
@@ -28,7 +27,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-public class PinDataSmokeTest {
+public class PinAESmokeTest {
 
     public static void main(String[] args) throws Exception {
         KettleEnvironment.init();
@@ -36,16 +35,16 @@ public class PinDataSmokeTest {
             Props.init(0);
         }
 
-        // 1. Verify ExtensionPoints were discovered from psplugins/AE-PinData/ae-pin-data.jar
+        // 1. Verify ExtensionPoints were discovered from psplugins/PinAE/pinae.jar
         ExtensionPointMap epMap = ExtensionPointMap.getInstance();
         Map<String, ExtensionPointInterface> previewEps = epMap.get("WorkflowPreviewCreated");
         Map<String, ExtensionPointInterface> menuEps = epMap.get("WorkflowStepRightClick");
 
-        if (previewEps == null || !previewEps.containsKey("PinDataPreviewToolbar")) {
-            throw new AssertionError("PinDataPreviewToolbar not registered under WorkflowPreviewCreated: " + previewEps);
+        if (previewEps == null || !previewEps.containsKey("PinAEPreviewToolbar")) {
+            throw new AssertionError("PinAEPreviewToolbar not registered under WorkflowPreviewCreated: " + previewEps);
         }
-        if (menuEps == null || !menuEps.containsKey("PinDataStepContextMenu")) {
-            throw new AssertionError("PinDataStepContextMenu not registered under WorkflowStepRightClick: " + menuEps);
+        if (menuEps == null || !menuEps.containsKey("PinAEStepContextMenu")) {
+            throw new AssertionError("PinAEStepContextMenu not registered under WorkflowStepRightClick: " + menuEps);
         }
         System.out.println("PASS: ExtensionPoints discovered and instantiated: WorkflowPreviewCreated + WorkflowStepRightClick");
 
@@ -67,18 +66,18 @@ public class PinDataSmokeTest {
         inputRows.add(new Object[] { "Alice", 30L, 123.45, new BigDecimal("9876543210.12"), sampleDate, Boolean.TRUE });
         inputRows.add(new Object[] { null, null, null, null, null, Boolean.FALSE });
 
-        StepMetaInterface dgMeta = PinDataService.createPopulatedDataGridMeta(inputMeta, inputRows);
+        StepMetaInterface dgMeta = PinAEService.createPopulatedDataGridMeta(inputMeta, inputRows);
         if (dgMeta == null) {
             throw new AssertionError("createPopulatedDataGridMeta returned null");
         }
 
         PluginInterface dgPlugin = PluginRegistry.getInstance().findPluginWithId(StepPluginType.class, "DataGrid");
-        StepMeta dgStep = new StepMeta(dgPlugin.getIds()[0], "Pinned - Test", dgMeta);
+        StepMeta dgStep = new StepMeta(dgPlugin.getIds()[0], "PinAE - Test", dgMeta);
         dgStep.setDraw(true);
 
         WorkflowMeta wfMeta = new WorkflowMeta();
-        wfMeta.setName("PinDataSmokeTest");
-        wfMeta.setFilename("D:\\PROJETOS\\AE_FIXA_DADOS\\ae-pin-data\\build\\test.psw");
+        wfMeta.setName("PinAESmokeTest");
+        wfMeta.setFilename("D:\\PROJETOS\\AE_FIXA_DADOS\\PinAE\\build\\test.psw");
         wfMeta.addStep(dgStep);
 
         String stepXml = dgMeta.getXML();
@@ -89,12 +88,10 @@ public class PinDataSmokeTest {
         Workflow wf = new Workflow(wfMeta);
         wf.prepareExecution(null);
         List<Object[]> outputRows = new ArrayList<>();
-        final RowMetaInterface[] outMetaHolder = new RowMetaInterface[1];
-        StepInterface step = wf.findRunThread("Pinned - Test");
+        StepInterface step = wf.findRunThread("PinAE - Test");
         step.addRowListener(new RowAdapter() {
             @Override
             public void rowWrittenEvent(RowMetaInterface rowMeta, Object[] row) {
-                outMetaHolder[0] = rowMeta;
                 outputRows.add(row);
             }
         });

@@ -1,9 +1,8 @@
-package com.automationedge.ps.plugins.pindata;
+package com.automationedge.ps.plugins.pinae;
 
 import com.automationedge.ps.core.exception.ProcessStudioException;
 import com.automationedge.ps.core.extension.ExtensionPoint;
 import com.automationedge.ps.core.extension.ExtensionPointInterface;
-import com.automationedge.ps.core.extension.ProcessStudioExtensionPoint;
 import com.automationedge.ps.core.logging.LogChannelInterface;
 import com.automationedge.ps.ui.studio.workflow.StepMenuExtension;
 import com.automationedge.ps.ui.studio.workflow.WorkflowGraph;
@@ -16,17 +15,17 @@ import org.eclipse.jface.action.Separator;
 import org.pentaho.ui.xul.containers.XulMenupopup;
 
 /**
- * Adds a "Fixar Preview em Data Grid" action to the step right-click menu.
+ * Adds a "PinAE: Fixar Preview em Data Grid" action to the step right-click menu.
  */
 @ExtensionPoint(
-    id = "PinDataStepContextMenu",
+    id = "PinAEStepContextMenu",
     extensionPointId = "WorkflowStepRightClick",
-    description = "Adds a context menu item on workflow steps to pin preview data into a Data Grid step"
+    description = "Adds a PinAE context menu item on workflow steps to pin preview data into a Data Grid step"
 )
-public class PinDataStepContextMenuExtension implements ExtensionPointInterface {
+public class PinAEStepContextMenuExtension implements ExtensionPointInterface {
 
-    private static final String SEPARATOR_ID = "ae.pindata.step.separator";
-    private static final String ACTION_ID = "ae.pindata.step.context";
+    private static final String SEPARATOR_ID = "pinae.step.separator";
+    private static final String ACTION_ID = "pinae.step.context";
 
     @Override
     public void callExtensionPoint(LogChannelInterface log, Object object) throws ProcessStudioException {
@@ -59,12 +58,12 @@ public class PinDataStepContextMenuExtension implements ExtensionPointInterface 
                 menuManager.remove(oldSep);
             }
 
-            PinDataService.PreviewSnapshot snapshot = PinDataService.findPreviewSnapshot(wg, currentStep);
+            PinAEService.PreviewSnapshot snapshot = PinAEService.findPreviewSnapshot(wg, currentStep);
             boolean hasData = snapshot != null && snapshot.rowMeta != null && snapshot.rowMeta.size() > 0;
             int rowCount = (hasData && snapshot.rows != null) ? snapshot.rows.size() : 0;
             String label = hasData
-                ? "Fixar Preview em Data Grid (" + rowCount + " linhas)"
-                : "Fixar Preview em Data Grid (sem preview)";
+                ? "\uD83D\uDCCC PinAE: Fixar Preview em Data Grid (" + rowCount + " linhas)"
+                : "\uD83D\uDCCC PinAE: Fixar Preview em Data Grid (sem preview)";
 
             Separator sep = new Separator(SEPARATOR_ID);
             menuManager.add(sep);
@@ -72,7 +71,7 @@ public class PinDataStepContextMenuExtension implements ExtensionPointInterface 
             Action action = new Action(label) {
                 @Override
                 public void run() {
-                    PinDataService.pinStepFromPreview(wg, currentStep);
+                    PinAEService.pinStepFromPreview(wg, currentStep);
                 }
             };
             action.setId(ACTION_ID);
@@ -80,7 +79,7 @@ public class PinDataStepContextMenuExtension implements ExtensionPointInterface 
             menuManager.add(new ActionContributionItem(action));
         } catch (Throwable t) {
             if (log != null) {
-                log.logError("PinDataStepContextMenuExtension failed", t);
+                log.logError("PinAEStepContextMenuExtension failed", t);
             }
         }
     }

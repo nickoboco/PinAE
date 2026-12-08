@@ -47,8 +47,9 @@ $classpath = @(
 
 $buildDir = Join-Path $PSScriptRoot "build"
 $classesDir = Join-Path $buildDir "classes"
-$distJar = Join-Path $buildDir "ae-pin-data.jar"
-$deployDir = Join-Path $ProcessStudioDir "psplugins\AE-PinData"
+$distJar = Join-Path $buildDir "pinae.jar"
+$deployDir = Join-Path $ProcessStudioDir "psplugins\PinAE"
+$legacyDeployDir = Join-Path $ProcessStudioDir "psplugins\AE-PinData"
 
 if (Test-Path $buildDir) {
     Remove-Item -Recurse -Force $buildDir
@@ -65,11 +66,11 @@ if ($LASTEXITCODE -ne 0) {
 $manifestFile = Join-Path $buildDir "MANIFEST.MF"
 $manifestContent = @(
     "Manifest-Version: 1.0",
-    "Implementation-Title: AE-PinData",
+    "Implementation-Title: PinAE",
     "Implementation-Version: 4.7",
     "PS-Framework-Version: 4",
     "Plugin-Build-Number: 1",
-    "Plugin-Id: AE-PinData",
+    "Plugin-Id: PinAE",
     "Plugin-Major-Version: 1",
     "Plugin-Minor-Version: 0",
     ""
@@ -82,24 +83,27 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if (-not $SkipDeploy) {
+    if (Test-Path $legacyDeployDir) {
+        Remove-Item -Recurse -Force $legacyDeployDir
+    }
     New-Item -ItemType Directory -Force -Path $deployDir | Out-Null
-    Copy-Item -Force $distJar (Join-Path $deployDir "ae-pin-data.jar")
-    Write-Host "Deployed to $(Join-Path $deployDir 'ae-pin-data.jar')"
+    Copy-Item -Force $distJar (Join-Path $deployDir "pinae.jar")
+    Write-Host "Deployed to $(Join-Path $deployDir 'pinae.jar')"
 }
 
 if ($CreateReleaseZip) {
     $releaseDir = Join-Path $buildDir "release"
     $stageDir = Join-Path $releaseDir "stage"
-    $pluginStage = Join-Path $stageDir "AE-PinData"
+    $pluginStage = Join-Path $stageDir "PinAE"
     New-Item -ItemType Directory -Force -Path $pluginStage | Out-Null
-    Copy-Item -Force $distJar (Join-Path $pluginStage "ae-pin-data.jar")
+    Copy-Item -Force $distJar (Join-Path $pluginStage "pinae.jar")
     foreach ($helper in @("install.ps1", "install.bat", "README.md", "LICENSE")) {
         $helperPath = Join-Path $PSScriptRoot $helper
         if (Test-Path $helperPath) {
             Copy-Item -Force $helperPath (Join-Path $stageDir $helper)
         }
     }
-    $zipPath = Join-Path $releaseDir "AE-PinData-v$Version.zip"
+    $zipPath = Join-Path $releaseDir "pinae-v$Version.zip"
     if (Test-Path $zipPath) {
         Remove-Item -Force $zipPath
     }
