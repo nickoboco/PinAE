@@ -4,7 +4,8 @@
 
 *[Read in English below](#english)*
 
-<img width="1504" height="801" alt="image" src="https://github.com/user-attachments/assets/df5e593d-5dab-4aaa-ad18-327dce3611b3" />
+<img width="800" height="412" alt="ezgif-1796f272cb74381f" src="https://github.com/user-attachments/assets/7be57277-d863-416c-bc19-2b4c804c01b2" />
+
 
 Ideal para desenvolvimento de workflows com muitas chamadas de API ou cargas demoradas: rode a coleta uma vez, fixe o resultado em um `Data Grid`, desative os steps anteriores e continue desenvolvendo e testando os próximos steps instantaneamente sem re-executar o início do fluxo.
 
