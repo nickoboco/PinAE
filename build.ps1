@@ -2,7 +2,7 @@ param(
     [string]$ProcessStudioDir = $env:PROCESS_STUDIO_HOME,
     [switch]$SkipDeploy,
     [switch]$CreateReleaseZip,
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,8 +48,6 @@ $classpath = @(
 $buildDir = Join-Path $PSScriptRoot "build"
 $classesDir = Join-Path $buildDir "classes"
 $distJar = Join-Path $buildDir "pinae.jar"
-$deployDir = Join-Path $ProcessStudioDir "psplugins\PinAE"
-$legacyDeployDir = Join-Path $ProcessStudioDir "psplugins\AE-PinData"
 
 if (Test-Path $buildDir) {
     Remove-Item -Recurse -Force $buildDir
@@ -72,7 +70,7 @@ $manifestContent = @(
     "Plugin-Build-Number: 1",
     "Plugin-Id: PinAE",
     "Plugin-Major-Version: 1",
-    "Plugin-Minor-Version: 0",
+    "Plugin-Minor-Version: 1",
     ""
 ) -join "`r`n"
 [IO.File]::WriteAllText($manifestFile, $manifestContent)
@@ -83,12 +81,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if (-not $SkipDeploy) {
-    if (Test-Path $legacyDeployDir) {
-        Remove-Item -Recurse -Force $legacyDeployDir
-    }
-    New-Item -ItemType Directory -Force -Path $deployDir | Out-Null
-    Copy-Item -Force $distJar (Join-Path $deployDir "pinae.jar")
-    Write-Host "Deployed to $(Join-Path $deployDir 'pinae.jar')"
+    & (Join-Path $PSScriptRoot "install.ps1") -ProcessStudioDir $ProcessStudioDir
 }
 
 if ($CreateReleaseZip) {

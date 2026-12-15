@@ -29,13 +29,21 @@ Ideal para desenvolvimento de workflows com muitas chamadas de API ou cargas dem
 
 ### Opção 2 — Instalação manual
 
+> **Por que usar `lib_ext\` e não `psplugins\`?** O *Sync Plugins* do AutomationEdge apaga qualquer pasta em `psplugins\` que não faça parte do catálogo oficial do servidor. Colocando o JAR diretamente em `lib_ext\` e registrando via `-DKETTLE_PLUGIN_CLASSES`, o plugin sobrevive ao Sync Plugins e às atualizações automáticas.
+
 1. Baixe `pinae-v<versão>.zip` (ou `pinae.jar`) em **[Releases](https://github.com/nickoboco/PinAE/releases)**.
-2. Copie a pasta `PinAE` (contendo `pinae.jar`) para dentro de:
+2. Copie o arquivo `pinae.jar` **diretamente** para dentro de:
    ```text
-   <pasta-do-process-studio>\psplugins\PinAE\pinae.jar
+   <pasta-do-process-studio>\lib_ext\pinae.jar
    ```
-3. Caso tenha instalado a versão antiga (`AE-PinData`), remova a pasta `psplugins\AE-PinData`.
-4. Reinicie o Process Studio.
+   *(Não coloque dentro de subpastas em `lib_ext\`, pois `bin\process-studio.bat` usa `lib_ext\*`.)*
+3. Em `<pasta-do-process-studio>\bin\process-studio.bat`, adicione às opções da JVM (`OPT`):
+   ```text
+   -DKETTLE_PLUGIN_CLASSES=com.automationedge.ps.plugins.pinae.PinAEPreviewToolbarExtension,com.automationedge.ps.plugins.pinae.PinAEStepContextMenuExtension
+   ```
+   *(Se já existir `-DKETTLE_PLUGIN_CLASSES=...`, apenas acrescente as classes acima separadas por vírgula.)*
+4. Caso existam pastas antigas (`psplugins\AE-PinData`, `psplugins\PinAE` ou `lib_ext\PinAE`), remova-as.
+5. Reinicie o Process Studio.
 
 > **Importante:** nunca substitua o `pinae.jar` com o Process Studio aberto. Feche o programa antes de instalar ou atualizar.
 
@@ -66,7 +74,7 @@ $env:PROCESS_STUDIO_HOME = "C:\caminho\para\process-studio"
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateReleaseZip
 ```
 
-Os artefatos gerados ficam em `build\pinae.jar` e `build\release\pinae-v1.0.0.zip`.
+Os artefatos gerados ficam em `build\pinae.jar` e `build\release\pinae-v1.1.0.zip`.
 
 ## Estrutura do projeto
 
@@ -97,12 +105,12 @@ Este projeto é independente, open source e não oficial — não possui víncul
 
 - **`PinAE -> Data Grid` toolbar button**: captures all visible preview columns (`String`, `Number`, `BigNumber`, `Integer`, `Date`, `Boolean`, including `null`s and normal/binary-string storage) and rows.
 - **Canvas step context menu (`PinAE: Fixar Preview em Data Grid`)**: right-click any step with captured preview/debug rows to insert a `PinAE - <StepName>` `Data Grid` step right below it without altering existing hops.
-- **Non-invasive**: packaged as an external `psplugins\PinAE\pinae.jar` plugin using native `PluginRegistry` discovery.
+- **Non-invasive**: installed cleanly into `lib_ext\pinae.jar` and registered via `KETTLE_PLUGIN_CLASSES` so AutomationEdge Plugin Sync never overwrites or deletes it.
 
 ### Quick Install
 
 1. Download `pinae-v<version>.zip` from **[Releases](https://github.com/nickoboco/PinAE/releases)**.
-2. Extract it, close AutomationEdge Process Studio completely, and run `install.bat` (or copy `PinAE\pinae.jar` into `<process-studio>\psplugins\PinAE\`).
+2. Extract it, close AutomationEdge Process Studio completely, and run `install.bat` (installs `pinae.jar` into `lib_ext\` and registers `KETTLE_PLUGIN_CLASSES` in `bin\process-studio.bat`).
 3. Reopen Process Studio.
 
 ## Licença / License
