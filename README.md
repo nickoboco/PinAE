@@ -74,7 +74,7 @@ $env:PROCESS_STUDIO_HOME = "C:\caminho\para\process-studio"
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateReleaseZip
 ```
 
-Os artefatos gerados ficam em `build\pinae.jar` e `build\release\pinae-v1.1.0.zip`.
+Os artefatos gerados ficam em `build\pinae.jar` e `build\release\pinae-v1.1.1.zip`.
 
 ## Estrutura do projeto
 
